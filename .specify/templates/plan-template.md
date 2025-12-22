@@ -31,7 +31,14 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- Embedding Process: Backend must properly handle user input, retrieve relevant content using Qdrant Cloud vector search, and generate responses via Cohera API
+- Efficiency: Ensure fast, accurate, and scalable responses with API endpoints responding within acceptable latency thresholds (under 2 seconds for typical queries)
+- Scalability: System architecture must support horizontal scaling to accommodate increased traffic loads without performance degradation
+- Security: All data exchanges with Neon Serverless Postgres, Qdrant Cloud, and Cohera API must be secure with encrypted channels (TLS 1.3 minimum)
+- Backend Architecture: Develop APIs using FastAPI with proper error handling, logging, and asynchronous programming patterns
+- Data Security: Implement proper data validation, sanitization, and access controls with secure API key management
+- Integration Standards: All external service communications must use encrypted channels with proper retry mechanisms and circuit breaker patterns
+- Success Criteria: Backend must correctly perform embedding process, handle multiple simultaneous queries, generate accurate responses, and maintain 99.9% uptime
 
 ## Project Structure
 
