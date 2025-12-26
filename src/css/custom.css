@@ -1,0 +1,211 @@
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+/* You can override the default Docusaurus styling with custom CSS */
+:root {
+  --ifm-color-primary: #2e8555;
+  --ifm-color-primary-dark: #29784c;
+  --ifm-color-primary-darker: #277148;
+  --ifm-color-primary-darkest: #205d3b;
+  --ifm-color-primary-light: #33925d;
+  --ifm-color-primary-lighter: #359962;
+  --ifm-color-primary-lightest: #3cad6e;
+  --ifm-code-font-size: 95%;
+}
+
+/* For readability concerns, you should choose a lighter palette in dark mode */
+[data-theme='dark'] {
+  --ifm-color-primary: #25c2a0;
+  --ifm-color-primary-dark: #21af90;
+  --ifm-color-primary-darker: #1fa588;
+  --ifm-color-primary-darkest: #1a8870;
+  --ifm-color-primary-light: #29d5b0;
+  --ifm-color-primary-lighter: #32d8b4;
+  --ifm-color-primary-lightest: #4fddbf;
+}
+
+.docusaurus-highlight-code-line {
+  background-color: rgba(0, 0, 0, 0.1);
+  display: block;
+  margin: 0 calc(-1 * var(--ifm-pre-padding));
+  padding: 0 var(--ifm-pre-padding);
+}
+
+[data-theme='dark'] .docusaurus-highlight-code-line {
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
+/* Ensure proper spacing when floating chat is present */
+body {
+  padding-bottom: 80px; /* Make room for floating chat button */
+}
+
+@media (max-width: 996px) {
+  body {
+    padding-bottom: 70px; /* Adjust for smaller screens */
+  }
+}
+
+/* Ensure the chat container doesn't interfere with page elements */
+.chatbot-container.floating {
+  margin: 0;
+  z-index: 10000;
+}
+
+/* Add styles for better text selection handling */
+::selection {
+  background: rgba(46, 133, 85, 0.3); /* Match the chatbot color theme */
+}
+
+/* New scoped styles for the chat widget */
+.tb-floating-chat-btn {
+  position: fixed !important;
+  bottom: 20px !important;
+  right: 20px !important;
+  width: 60px !important;
+  height: 60px !important;
+  border-radius: 50% !important;
+  background: #2e8555 !important;
+  border: none !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 9999 !important;
+  transition: all 0.3s ease !important;
+  padding: 0 !important;
+  min-width: 60px !important;
+  min-height: 60px !important;
+}
+
+.tb-floating-chat-btn:hover {
+  background: #29784c !important;
+  transform: scale(1.05) !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3) !important;
+}
+
+.tb-floating-chat-btn.tb-unread {
+  animation: tb-pulse 2s infinite !important;
+}
+
+@keyframes tb-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(46, 133, 85, 0.7) !important;
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(46, 133, 85, 0) !important;
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(46, 133, 85, 0) !important;
+  }
+}
+
+.tb-unread-dot {
+  position: absolute !important;
+  top: -2px !important;
+  right: -2px !important;
+  width: 16px !important;
+  height: 16px !important;
+  background: #ff6b6b !important;
+  border-radius: 50% !important;
+  border: 2px solid white !important;
+  z-index: 10001 !important;
+}
+
+/* Ensure proper stacking context for the new chat */
+.tb-chat-container.tb-chat-floating {
+  position: fixed !important;
+  bottom: 90px !important;
+  right: 24px !important;
+  width: 400px !important;
+  height: 520px !important;
+  max-width: 92vw !important;
+  max-height: 80vh !important;
+  z-index: 10000 !important;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15) !important;
+  border-radius: 16px !important;
+  background: white !important;
+  overflow: hidden !important;
+  animation: tb-chat-slideIn 0.3s ease-out !important;
+}
+
+/* Additional Docusaurus-specific overrides for new chat container */
+div[class*="tb-chat-container"].tb-chat-floating,
+*[class*="tb-chat-container"].tb-chat-floating {
+  position: fixed !important;
+  bottom: 90px !important;
+  right: 24px !important;
+  width: 400px !important;
+  height: 520px !important;
+  max-width: 92vw !important;
+  max-height: 80vh !important;
+  z-index: 10000 !important;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15) !important;
+  border-radius: 16px !important;
+  background: white !important;
+  overflow: hidden !important;
+  animation: tb-chat-slideIn 0.3s ease-out !important;
+}
+
+/* Ensure no Docusaurus styles interfere with new chat */
+.theme-doc-markdown article .tb-chat-container,
+.markdown .tb-chat-container,
+.container .tb-chat-container {
+  all: unset !important;
+  position: fixed !important;
+  bottom: 90px !important;
+  right: 24px !important;
+  width: 400px !important;
+  height: 520px !important;
+  max-width: 92vw !important;
+  max-height: 80vh !important;
+  z-index: 10000 !important;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15) !important;
+  border-radius: 16px !important;
+  background: white !important;
+  overflow: hidden !important;
+}
+
+/* Ensure proper stacking context for new chat */
+.tb-chat-container.tb-chat-floating * {
+  z-index: 10000 !important;
+  position: relative !important;
+}
+
+/* Mobile responsiveness for new floating chat */
+@media (max-width: 768px) {
+  .tb-chat-container.tb-chat-floating {
+    bottom: 70px !important;
+    right: 12px !important;
+    width: calc(100vw - 24px) !important;
+    height: 480px !important;
+    max-height: 75vh !important;
+  }
+
+  div[class*="tb-chat-container"].tb-chat-floating,
+  *[class*="tb-chat-container"].tb-chat-floating {
+    bottom: 70px !important;
+    right: 12px !important;
+    width: calc(100vw - 24px) !important;
+    height: 480px !important;
+    max-height: 75vh !important;
+  }
+}
+
+/* Ensure the chat doesn't interfere with navigation */
+.navbar {
+  z-index: 9998 !important; /* Ensure navbar stays below chat but above content */
+}
+
+/* Make sure page content isn't affected */
+.main-wrapper,
+.container,
+.content {
+  position: relative !important;
+  z-index: 1 !important;
+}

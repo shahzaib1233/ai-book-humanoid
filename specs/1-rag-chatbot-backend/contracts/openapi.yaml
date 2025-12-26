@@ -1,0 +1,358 @@
+openapi: 3.0.3
+info:
+  title: RAG Chatbot Backend API
+  description: API for the Retrieval-Augmented Generation chatbot for Physical AI & Humanoid Robotics textbook
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000
+    description: Local development server
+  - url: https://your-deployed-backend.com
+    description: Production server
+
+paths:
+  /api/chat/ask:
+    post:
+      summary: Ask a question about course content
+      description: Submit a question to be answered based on the course content with semantic search
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AskRequest'
+      responses:
+        '200':
+          description: Successful response with answer and citations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AskResponse'
+        '400':
+          description: Bad request - invalid input parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/chat/ask_selected:
+    post:
+      summary: Ask a question about selected text
+      description: Submit a question to be answered based only on the provided selected text (no semantic search)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AskSelectedRequest'
+      responses:
+        '200':
+          description: Successful response with answer constrained to selected text
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AskResponse'
+        '400':
+          description: Bad request - invalid input parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/ingest/run:
+    post:
+      summary: Trigger content ingestion
+      description: Start the process of parsing and indexing course content
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IngestRequest'
+      responses:
+        '200':
+          description: Ingestion process started successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngestResponse'
+        '400':
+          description: Bad request - invalid input parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/health:
+    get:
+      summary: Health check
+      description: Check the health status of the backend service
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '500':
+          description: Service is unhealthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/sources:
+    get:
+      summary: Get citation sources for last answer
+      description: Retrieve the source documents and sections used in the last answer
+      parameters:
+        - name: session_id
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Session ID to retrieve sources for
+      responses:
+        '200':
+          description: Successfully retrieved citation sources
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourcesResponse'
+        '400':
+          description: Bad request - missing or invalid session ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: No sources found for the given session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    AskRequest:
+      type: object
+      required:
+        - question
+      properties:
+        question:
+          type: string
+          description: The question to be answered
+          example: "What are the key features of ROS2?"
+        user_id:
+          type: string
+          description: Optional user identifier
+          example: "user-123"
+        session_id:
+          type: string
+          description: Optional session identifier for conversation continuity
+          example: "session-456"
+        top_k:
+          type: integer
+          description: Number of top results to retrieve (default: 5)
+          default: 5
+          minimum: 1
+          maximum: 20
+        filters:
+          type: object
+          description: Optional filters for content retrieval
+          properties:
+            module:
+              type: string
+              description: Course module to filter by
+              enum: [ROS2, Gazebo+Unity, Isaac, VLA]
+              example: "ROS2"
+
+    AskSelectedRequest:
+      type: object
+      required:
+        - question
+        - selected_text
+      properties:
+        question:
+          type: string
+          description: The question about the selected text
+          example: "Explain this concept?"
+        selected_text:
+          type: string
+          description: The text that was selected by the user
+          example: "The Robot Operating System (ROS2) is a flexible framework for writing robot applications..."
+        page_url:
+          type: string
+          description: Optional URL of the page where text was selected
+          example: "https://example.com/docs/ros2/introduction"
+        page_title:
+          type: string
+          description: Optional title of the page where text was selected
+          example: "ROS2 Introduction"
+
+    AskResponse:
+      type: object
+      required:
+        - answer
+        - citations
+        - confidence
+      properties:
+        answer:
+          type: string
+          description: The generated answer to the question
+          example: "ROS2 is a flexible framework for writing robot applications..."
+        citations:
+          type: array
+          description: List of sources used in the answer
+          items:
+            $ref: '#/components/schemas/Citation'
+        confidence:
+          type: number
+          description: Confidence score for the answer (0.0-1.0)
+          minimum: 0.0
+          maximum: 1.0
+          example: 0.85
+        session_id:
+          type: string
+          description: Session identifier for conversation continuity
+          example: "session-456"
+
+    Citation:
+      type: object
+      required:
+        - doc_path
+        - heading
+        - chunk_id
+        - confidence
+      properties:
+        doc_path:
+          type: string
+          description: Path to the source document
+          example: "docs/ros2/introduction.md"
+        heading:
+          type: string
+          description: Heading hierarchy to the cited content
+          example: "ROS2 -> Introduction -> Key Features"
+        chunk_id:
+          type: string
+          description: ID of the content chunk
+          example: "chunk-789"
+        confidence:
+          type: number
+          description: Confidence in the citation relevance (0.0-1.0)
+          minimum: 0.0
+          maximum: 1.0
+          example: 0.92
+
+    IngestRequest:
+      type: object
+      properties:
+        source_path:
+          type: string
+          description: Path to source documentation (default: docs/)
+          default: "docs/"
+          example: "docs/"
+        force_reprocess:
+          type: boolean
+          description: Whether to reprocess content even if unchanged (default: false)
+          default: false
+
+    IngestResponse:
+      type: object
+      required:
+        - status
+        - processed_count
+        - message
+      properties:
+        status:
+          type: string
+          description: Status of the ingestion process
+          enum: [success, processing, failed]
+          example: "success"
+        processed_count:
+          type: integer
+          description: Number of documents processed
+          example: 24
+        message:
+          type: string
+          description: Human-readable status message
+          example: "Successfully processed 24 documents"
+
+    HealthResponse:
+      type: object
+      required:
+        - status
+        - timestamp
+      properties:
+        status:
+          type: string
+          description: Health status of the service
+          enum: [healthy, unhealthy]
+          example: "healthy"
+        timestamp:
+          type: string
+          format: date-time
+          description: Timestamp of the health check
+          example: "2025-12-20T10:00:00Z"
+        services:
+          type: object
+          description: Status of dependent services
+          properties:
+            qdrant:
+              type: string
+              enum: [connected, disconnected]
+              example: "connected"
+            postgres:
+              type: string
+              enum: [connected, disconnected]
+              example: "connected"
+            cohere:
+              type: string
+              enum: [connected, disconnected]
+              example: "connected"
+
+    SourcesResponse:
+      type: object
+      required:
+        - sources
+      properties:
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/Citation'
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+          description: Error code
+          example: "BAD_REQUEST"
+        message:
+          type: string
+          description: Human-readable error message
+          example: "Invalid input parameters provided"
+        details:
+          type: object
+          description: Optional error details
+          example: {"question": "This field is required"}

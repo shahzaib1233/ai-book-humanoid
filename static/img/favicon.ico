@@ -1,0 +1,15 @@
+<svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="faviconGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0ea5e9;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8b5cf6;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="16" height="16" fill="url(#faviconGradient)" rx="4"/>
+  <g fill="white">
+    <path d="M8 4L6 6H7V8H9V6H10L8 4Z" fill="white"/>
+    <circle cx="7" cy="10" r="1" fill="white"/>
+    <circle cx="9" cy="10" r="1" fill="white"/>
+    <path d="M8 12L9 10H7L8 12Z" fill="white"/>
+  </g>
+</svg>
