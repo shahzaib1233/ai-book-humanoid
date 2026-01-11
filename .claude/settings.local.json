@@ -51,7 +51,9 @@
       "Bash(git commit -m \"feat: Add logo and improve homepage design\n\n- Add custom logo and favicon\n- Improve hero section with badge and statistics\n- Add attractive closing section before footer\n- Enhance overall design with glass-morphism effects\n- Update README with project description\")",
       "Bash(git branch -M main)",
       "Bash(git remote add origin https://github.com/shahzaib1233/ai-book-humanoid.git)",
-      "Bash(git push -u origin main)"
+      "Bash(git push -u origin main)",
+      "Bash(git checkout -b 1-auth-personalization)",
+      "Bash(mkdir -p specs/1-auth-personalization)"
     ]
   }
 }

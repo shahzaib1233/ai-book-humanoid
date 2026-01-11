@@ -1,0 +1,39 @@
+{
+  "name": "auth-api",
+  "version": "1.0.0",
+  "description": "Authentication API for Physical AI & Humanoid Robotics platform",
+  "main": "dist/index.js",
+  "scripts": {
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "test": "jest",
+    "test:watch": "jest --watch"
+  },
+  "keywords": ["auth", "better-auth", "typescript", "nodejs"],
+  "author": "Physical AI & Humanoid Robotics Team",
+  "license": "MIT",
+  "dependencies": {
+    "better-auth": "^0.0.1-beta.1",
+    "@better-auth/node": "^0.0.1-beta.1",
+    "@better-auth/postgres-adapter": "^0.0.1-beta.1",
+    "pg": "^8.11.3",
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "helmet": "^7.1.0",
+    "express-rate-limit": "^7.1.5"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.10.0",
+    "@types/pg": "^8.10.9",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.0",
+    "@types/cors": "^2.8.17",
+    "@types/helmet": "^4.0.0",
+    "@types/express-rate-limit": "^6.0.3",
+    "jest": "^29.7.0",
+    "@types/jest": "^29.5.8"
+  }
+}

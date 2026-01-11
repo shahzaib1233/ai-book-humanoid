@@ -1,0 +1,205 @@
+# Auth API Contract
+
+## Overview
+This document defines the API contracts for the authentication and user profile management system.
+
+## Base URL
+`https://auth-api.example.com` (or `http://localhost:3001` for development)
+
+## Authentication
+Most endpoints require authentication via session cookies set by Better Auth. Some endpoints may require additional authorization.
+
+## Endpoints
+
+### POST /api/auth/sign-up
+Register a new user with background information.
+
+#### Request
+```json
+{
+  "email": "user@example.com",
+  "password": "securePassword123",
+  "profile": {
+    "software_level": "Intermediate",
+    "software_interests": ["Python", "ROS2"],
+    "hardware_level": "Basic",
+    "hardware_exposure": ["Arduino", "Sensors"],
+    "learning_goal": "ROS2"
+  }
+}
+```
+
+#### Response - 201 Created
+```json
+{
+  "user": {
+    "id": "user-uuid",
+    "email": "user@example.com",
+    "createdAt": "2023-01-01T00:00:00Z"
+  },
+  "session": {
+    "token": "session-token",
+    "expiresAt": "2023-01-02T00:00:00Z"
+  }
+}
+```
+
+#### Response - 400 Bad Request
+```json
+{
+  "error": {
+    "code": "INVALID_INPUT",
+    "message": "Invalid email format or password requirements not met"
+  }
+}
+```
+
+#### Response - 409 Conflict
+```json
+{
+  "error": {
+    "code": "EMAIL_EXISTS",
+    "message": "A user with this email already exists"
+  }
+}
+```
+
+### POST /api/auth/sign-in
+Authenticate an existing user.
+
+#### Request
+```json
+{
+  "email": "user@example.com",
+  "password": "securePassword123"
+}
+```
+
+#### Response - 200 OK
+```json
+{
+  "user": {
+    "id": "user-uuid",
+    "email": "user@example.com",
+    "createdAt": "2023-01-01T00:00:00Z"
+  },
+  "session": {
+    "token": "session-token",
+    "expiresAt": "2023-01-02T00:00:00Z"
+  }
+}
+```
+
+#### Response - 401 Unauthorized
+```json
+{
+  "error": {
+    "code": "INVALID_CREDENTIALS",
+    "message": "Invalid email or password"
+  }
+}
+```
+
+### POST /api/auth/sign-out
+End the current user session.
+
+#### Request
+No request body required. Authentication via session cookie.
+
+#### Response - 200 OK
+```json
+{
+  "success": true
+}
+```
+
+### GET /api/profile
+Get the current user's profile information.
+
+#### Response - 200 OK
+```json
+{
+  "user_id": "user-uuid",
+  "software_level": "Intermediate",
+  "software_interests": ["Python", "ROS2"],
+  "hardware_level": "Basic",
+  "hardware_exposure": ["Arduino", "Sensors"],
+  "learning_goal": "ROS2",
+  "created_at": "2023-01-01T00:00:00Z",
+  "updated_at": "2023-01-01T00:00:00Z"
+}
+```
+
+#### Response - 401 Unauthorized
+```json
+{
+  "error": {
+    "code": "UNAUTHORIZED",
+    "message": "User must be authenticated to access profile"
+  }
+}
+```
+
+### POST /api/profile
+Create or update the user's profile information.
+
+#### Request
+```json
+{
+  "software_level": "Advanced",
+  "software_interests": ["Python", "ROS2", "C++"],
+  "hardware_level": "Intermediate",
+  "hardware_exposure": ["Arduino", "RPi", "Sensors"],
+  "learning_goal": "Isaac"
+}
+```
+
+#### Response - 200 OK
+```json
+{
+  "user_id": "user-uuid",
+  "software_level": "Advanced",
+  "software_interests": ["Python", "ROS2", "C++"],
+  "hardware_level": "Intermediate",
+  "hardware_exposure": ["Arduino", "RPi", "Sensors"],
+  "learning_goal": "Isaac",
+  "created_at": "2023-01-01T00:00:00Z",
+  "updated_at": "2023-01-02T00:00:00Z"
+}
+```
+
+### GET /api/recommendations
+Get personalized content recommendations based on user profile.
+
+#### Response - 200 OK
+```json
+{
+  "recommendations": [
+    "Complete the ROS2 fundamentals course",
+    "Try the ROS2 simulation exercises",
+    "Explore advanced computer vision concepts"
+  ],
+  "updatedAt": "2023-01-02T00:00:00Z"
+}
+```
+
+## Error Response Format
+All error responses follow this format:
+```json
+{
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "Human-readable error message",
+    "details": {} // Optional additional error details
+  }
+}
+```
+
+## Common Error Codes
+- `INVALID_INPUT`: Request data doesn't meet validation requirements
+- `UNAUTHORIZED`: User not authenticated or lacking permissions
+- `NOT_FOUND`: Requested resource doesn't exist
+- `EMAIL_EXISTS`: Email already registered to another account
+- `INVALID_CREDENTIALS`: Sign-in credentials are incorrect
+- `RATE_LIMITED`: Too many requests from this client
+- `SERVER_ERROR`: Unexpected server error occurred
